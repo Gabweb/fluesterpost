@@ -43,8 +43,8 @@ shortcut
   else                        → record, show the preview
 
 while it records
-  shortcut   → stop, final text, insert at the cursor
-  Esc        → drop the recording; the program with the focus does not get this key
+  shortcut, stop button → stop, final text, insert at the cursor
+  Esc, X button         → drop the recording; the program with the focus does not get the Esc key
 
 final text
   same focus as at the start  → insert
@@ -76,7 +76,7 @@ final text
 
 ### Preview
 
-An overlay above all windows. It never takes the focus.
+An overlay above all windows. It never takes the focus. It names the shortcut and Esc, and has a stop and an X button.
 
 ```
 safe text       bright

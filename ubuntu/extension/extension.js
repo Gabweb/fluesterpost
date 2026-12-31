@@ -9,6 +9,7 @@ import {Dictation} from './dictation.js';
 import {EscapeKey} from './escapeKey.js';
 import {ModelHelp} from './modelHelp.js';
 import {Preview} from './preview.js';
+import {shortcutName} from './shortcut.js';
 import {Target} from './target.js';
 
 const SHORTCUT = 'toggle-dictation';
@@ -17,7 +18,11 @@ const SHORTCUT = 'toggle-dictation';
 export default class Fluesterpost extends Extension {
     enable() {
         const settings = this.getSettings();
-        this._preview = new Preview();
+        this._preview = new Preview({
+            shortcut: () => shortcutName(settings.get_strv(SHORTCUT)[0] ?? ''),
+            stop: () => this._dictation.stop(),
+            cancel: () => this._dictation.cancel(),
+        });
         this._target = new Target(settings);
         this._core = new Core(this.path, event => this._receive(event), message => this._dictation.lost(message));
         this._help = new ModelHelp(() => this._core.deleteDownload());

@@ -16,7 +16,14 @@ const MESSAGE_TIME = 3500;
 const now = () => GLib.get_monotonic_time() / 1000;
 
 export class Preview {
-    constructor() {
+    /**
+     * @param {object} parts
+     * @param {() => string} parts.shortcut the name of the shortcut, or ''
+     * @param {() => void} parts.stop the stop button: final text
+     * @param {() => void} parts.cancel the X button: drops the recording
+     */
+    constructor({shortcut, stop, cancel}) {
+        this._shortcut = shortcut;
         this._words = new LiveWords();
         this._listening = false;
         this._shown = false;
@@ -31,6 +38,8 @@ export class Preview {
             x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END,
         });
+        // A box asks for its height without a width by default, thus wrapped text gets the height of one line.
+        this._panel.request_mode = Clutter.RequestMode.HEIGHT_FOR_WIDTH;
         this._area.add_child(this._panel);
 
         this._microphone = new St.Widget({
@@ -50,11 +59,13 @@ export class Preview {
         }));
         this._panel.add_child(this._microphone);
 
-        const column = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        // No x_expand here or in the text: the panel would calculate the height for the width of the monitor.
+        const column = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.CENTER});
+        column.request_mode = Clutter.RequestMode.HEIGHT_FOR_WIDTH;
         this._panel.add_child(column);
         this._status = new St.Label({style_class: 'fluesterpost-status'});
         column.add_child(this._status);
-        this._text = new St.Label({style_class: 'fluesterpost-text', x_expand: true});
+        this._text = new St.Label({style_class: 'fluesterpost-text'});
         this._text.clutter_text.set({
             line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.NONE,
         });
@@ -68,6 +79,13 @@ export class Preview {
         });
         this._addButton('Close', () => this.hide());
 
+        this._controls = new St.BoxLayout({
+            style_class: 'fluesterpost-controls', visible: false, y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._panel.add_child(this._controls);
+        this._stop = this._addControl('media-playback-stop-symbolic', 'Stop and insert the text', stop);
+        this._addControl('window-close-symbolic', 'Drop the recording', cancel);
+
         Main.layoutManager.addTopChrome(this._area);
     }
 
@@ -75,6 +93,16 @@ export class Preview {
         const button = new St.Button({label, style_class: 'button fluesterpost-button', can_focus: false});
         button.connect('clicked', clicked);
         this._buttons.add_child(button);
+    }
+
+    _addControl(icon_name, accessible_name, clicked) {
+        const button = new St.Button({
+            style_class: 'fluesterpost-control', can_focus: false, accessible_name,
+            child: new St.Icon({icon_name, style_class: 'fluesterpost-control-icon'}),
+        });
+        button.connect('clicked', () => clicked());
+        this._controls.add_child(button);
+        return button;
     }
 
     destroy() {
@@ -89,11 +117,12 @@ export class Preview {
 
     starting() {
         this._words = new LiveWords(St.Settings.get().enable_animations);
-        this._open('Microphone starts …', {microphone: true});
+        this._open('Microphone starts …', {recording: true});
     }
 
     listening() {
-        this._status.text = 'Listening – Esc drops it';
+        const shortcut = this._shortcut();
+        this._status.text = `Listening – ${shortcut ? `${shortcut} stops, ` : ''}Esc drops it`;
         this._listening = true;
         this._startFrames();
     }
@@ -110,7 +139,8 @@ export class Preview {
     }
 
     finishing() {
-        this._status.text = 'Final text …';
+        this._status.text = 'Final text … – Esc drops it';
+        this._stop.visible = false;
     }
 
     keep(text) {
@@ -136,13 +166,15 @@ export class Preview {
         });
     }
 
-    _open(status, {text = '', microphone = false, buttons = false}) {
+    _open(status, {text = '', recording = false, buttons = false}) {
         this._stopFrames();
         this._stopClosing();
         this._status.text = status;
         this._text.text = text;
         this._text.visible = text !== '';
-        this._microphone.visible = microphone;
+        this._microphone.visible = recording;
+        this._controls.visible = recording;
+        this._stop.visible = true;
         this._buttons.visible = buttons;
         this._ring.remove_all_transitions();
         this._ring.set_scale(0.7, 0.7);
