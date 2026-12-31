@@ -196,8 +196,8 @@ core/                 Rust: cargo test, cargo clippy --all-targets
 core/tests/live.py    plays recordings to the core in real time; needs the model, thus not in CI
 ubuntu/extension/     the GNOME extension
 ubuntu/               npm ci, npm test, npm run lint, npm run types (against the interfaces of GNOME 46)
-packaging/build-deb.sh VERSION
-packaging/build-zip.sh VERSION   for an update without root
+packaging/build-deb.sh           the version is in core/Cargo.toml: increase it for each build that somebody installs
+packaging/build-zip.sh           for an update without root
 ```
 
 Open: CI for the checks, and a release from each tag `vVERSION`.

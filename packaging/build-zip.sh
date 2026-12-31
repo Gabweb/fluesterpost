@@ -1,9 +1,9 @@
 #!/bin/sh
-# Builds dist/fluesterpost_VERSION.zip, the extension with the core in it. It needs no root:
+# Builds dist/fluesterpost_VERSION.zip, the extension with the core in it. VERSION comes from core/Cargo.toml. It needs no root:
 #   gnome-extensions install --force fluesterpost_VERSION.zip
 set -eu
-version=${1:?version}
 cd "$(dirname "$0")/.."
+version=$(sed -n 's/^version = "\(.*\)"$/\1/p' core/Cargo.toml)
 (cd core && cargo build --release --locked)
 
 root=$(mktemp -d)
