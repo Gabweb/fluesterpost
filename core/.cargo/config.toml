@@ -1,0 +1,4 @@
+# Quill needs this for a constant speed: each loop starts at a multiple of 32 bytes. Its own setting does not apply when it
+# is a library. RUSTFLAGS replaces this line: add the setting there too.
+[build]
+rustflags = ["-C", "llvm-args=-align-loops=32"]

@@ -1,0 +1,17 @@
+{
+  "name": "fluesterpost-ubuntu",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "types": "tsc -p jsconfig.json",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@girs/gnome-shell": "^46.0.2",
+    "eslint": "^10.17.0",
+    "typescript": "^7.1.2"
+  }
+}

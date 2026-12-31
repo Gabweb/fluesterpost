@@ -1,0 +1,8 @@
+{
+  "uuid": "fluesterpost@gabweb.github.io",
+  "name": "Flüsterpost",
+  "description": "Local dictation: press the shortcut, speak, and the text appears at the cursor. Fully offline.",
+  "shell-version": ["46"],
+  "settings-schema": "org.gnome.shell.extensions.fluesterpost",
+  "url": "https://github.com/Gabweb/fluesterpost"
+}

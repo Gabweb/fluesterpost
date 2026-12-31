@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.fluesterpost" path="/org/gnome/shell/extensions/fluesterpost/">
+    <key name="toggle-dictation" type="as">
+      <default><![CDATA[['<Control><Alt>s']]]></default>
+      <summary>Shortcut that starts and stops the dictation</summary>
+    </key>
+    <key name="accepted-programs" type="as">
+      <default>[]</default>
+      <summary>Programs that do not report their text fields</summary>
+      <description>Window classes, e.g. code. In these programs the text is pasted with Ctrl+V.</description>
+    </key>
+  </schema>
+</schemalist>
