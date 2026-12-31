@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds dist/fluesterpost_VERSION_amd64.deb: packaging/build-deb.sh VERSION
+# Builds dist/fluesterpost_VERSION_amd64.deb. VERSION comes from core/Cargo.toml.
 set -eu
-version=${1:?version}
 cd "$(dirname "$0")/.."
+version=$(sed -n 's/^version = "\(.*\)"$/\1/p' core/Cargo.toml)
 uuid=fluesterpost@gabweb.github.io
 (cd core && cargo build --release --locked)
 
