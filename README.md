@@ -15,6 +15,16 @@ gnome-extensions enable fluesterpost@gabweb.github.io
 Ctrl+Alt+S      the first time, it says where to get the model
 ```
 
+Update without root: the zip has the extension and the core. It goes to the home folder, before the installed version:
+
+```
+gnome-extensions install --force fluesterpost_VERSION.zip
+log out and in
+```
+
+Back to the version of the `.deb`: delete `~/.local/share/gnome-shell/extensions/fluesterpost@gabweb.github.io`, log out and
+in. Do this also before a newer `.deb`, because the copy in the home folder hides it.
+
 Settings: `gnome-extensions prefs fluesterpost@gabweb.github.io`. Problems: `journalctl --user -b -g -i fluesterpost`.
 
 ## Goals
@@ -187,6 +197,7 @@ core/tests/live.py    plays recordings to the core in real time; needs the model
 ubuntu/extension/     the GNOME extension
 ubuntu/               npm ci, npm test, npm run lint, npm run types (against the interfaces of GNOME 46)
 packaging/build-deb.sh VERSION
+packaging/build-zip.sh VERSION   for an update without root
 ```
 
 Open: CI for the checks, and a release from each tag `vVERSION`.
