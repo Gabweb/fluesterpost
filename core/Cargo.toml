@@ -1,0 +1,26 @@
+[package]
+name = "fluesterpost-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Speech core of Flüsterpost: microphone, Quill and the model file"
+
+[dependencies]
+libc = "0.2"
+# A fixed commit, because Quill publishes no versions.
+quill = { git = "https://github.com/MrFruitDude/quill-asr", rev = "3214181245083fb69a4d678b93f53e7742509781" }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+
+[profile.dev]
+opt-level = 2
+
+# Sizes in a model file are calculated with. A result that is too large must stop the engine.
+[profile.release.package.quill]
+overflow-checks = true
