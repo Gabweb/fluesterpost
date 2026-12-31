@@ -1,8 +1,8 @@
-// What the shortcut, Esc and the core do, step by step. Everything that belongs to GNOME comes from outside, thus Node.js
-// can test it.
+// What the shortcut, Esc, the buttons and the core do, step by step. Everything that belongs to GNOME comes from outside,
+// thus Node.js can test it.
 //
-//   idle ── shortcut ──► recording ── shortcut ──► finishing ── final text ──► idle
-//                            └──────────── Esc ────────┴──────────────────────► idle
+//   idle ── shortcut ──► recording ── shortcut, stop ──► finishing ── final text ──► idle
+//                            └──────────── Esc, X ───────────┴──────────────────────► idle
 
 export class Dictation {
     /**
@@ -38,12 +38,18 @@ export class Dictation {
 
     toggle() {
         if (this._state === 'recording') {
-            this._state = 'finishing';
-            this._core.stop();
-            this._view.finishing();
+            this.stop();
         } else if (this._state === 'idle') {
             this._start();
         }
+    }
+
+    stop() {
+        if (this._state !== 'recording')
+            return;
+        this._state = 'finishing';
+        this._core.stop();
+        this._view.finishing();
     }
 
     _start() {

@@ -39,6 +39,16 @@ test('press, speak, press: the text goes to the field', () => {
     assert.deepEqual(take(), ['escape release', 'view hide', 'insert [Hallo Welt. ]']);
 });
 
+test('the stop button only ends a recording', () => {
+    dictation.stop();
+    assert.deepEqual(take(), []);
+    dictation.toggle();
+    take();
+    dictation.stop();
+    dictation.stop();
+    assert.deepEqual(take(), ['core stop', 'view finishing']);
+});
+
 test('without a text field, or in a password field, the microphone stays off', () => {
     field = {ok: false, reason: 'none', program: 'code'};
     dictation.toggle();
